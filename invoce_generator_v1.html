@@ -1349,14 +1349,14 @@ function updateSelectedPill(){
     // bind inputs
     bind("invNumber", "input", e => { inv.number = e.target.value.trim(); save(); updateSelectedPill(); rerenderInvoicesIfNeeded(); });
     bind("invClient", "change", e => { inv.clientId = e.target.value; save(); rerenderInvoicesIfNeeded(); });
-    bind("invCurrency", "change", e => { inv.currency = e.target.value; save(); rerenderInvoicesIfNeeded(); setView("invoices"); });
-    bind("invStatus", "change", e => { inv.status = e.target.value; save(); rerenderInvoicesIfNeeded(); setView("invoices"); });
+    bind("invCurrency", "change", e => { inv.currency = e.target.value; save(); rerenderInvoicesIfNeeded(); refreshInvoiceTotalsUi(inv); });
+    bind("invStatus", "change", e => { inv.status = e.target.value; save(); rerenderInvoicesIfNeeded(); });
     bind("invIssue", "change", e => { inv.issueDate = e.target.value; save(); rerenderInvoicesIfNeeded(); });
     bind("invDue", "change", e => { inv.dueDate = e.target.value; save(); rerenderInvoicesIfNeeded(); });
     bind("invSource", "input", e => { inv.source = e.target.value; save(); rerenderInvoicesIfNeeded(); });
     bind("invWhat", "input", e => { inv.what = e.target.value; save(); rerenderInvoicesIfNeeded(); });
-    bind("invTaxLabel", "input", e => { inv.taxLabel = e.target.value; save(); setView("invoices"); });
-    bind("invTaxRate", "input", e => { inv.taxRate = parseNum(e.target.value); save(); setView("invoices"); });
+    bind("invTaxLabel", "input", e => { inv.taxLabel = e.target.value; save(); refreshInvoiceTotalsUi(inv); });
+    bind("invTaxRate", "input", e => { inv.taxRate = parseNum(e.target.value); save(); refreshInvoiceTotalsUi(inv); });
     bind("invNotes", "input", e => { inv.notes = e.target.value; save(); });
 
     // items fields
@@ -1458,6 +1458,13 @@ function updateSelectedPill(){
     }
   }
 
+  function rerenderClientsIfNeeded(){
+    if (state.view === "clients"){
+      document.getElementById("leftBody").innerHTML = renderClientsTable();
+      hydrateClients();
+    }
+  }
+
   function attachInvoicesTableHandlers(){
     const tbody = document.querySelector("#leftBody tbody");
     if (!tbody) return;
@@ -1554,10 +1561,11 @@ function updateSelectedPill(){
   function hydrateClientEditor(clientId){
     const c = state.clients.find(x => x.id === clientId);
     if (!c) return;
-    bind("cName","input", e=>{ c.name=e.target.value; save(); rerenderInvoicesIfNeeded(); setView("clients"); });
-    bind("cEmail","input", e=>{ c.email=e.target.value; save(); });
-    bind("cPhone","input", e=>{ c.phone=e.target.value; save(); });
-    bind("cAddress","input", e=>{ c.address=e.target.value; save(); });
+    bind("cName","input", e=>{ c.name=e.target.value; save(); hydrateFilterClient(); rerenderClientsIfNeeded(); });
+    bind("cEmail","input", e=>{ c.email=e.target.value; save(); rerenderClientsIfNeeded(); });
+    bind("cPhone","input", e=>{ c.phone=e.target.value; save(); rerenderClientsIfNeeded(); });
+    bind("cAddr1","input", e=>{ const rest=(c.address||"").split("\n").slice(1); c.address=[e.target.value, ...rest].filter((v,i)=>i===0 || v!=="").join("\n"); const full=document.getElementById("cAddress"); if (full && full !== document.activeElement) full.value=c.address; save(); rerenderClientsIfNeeded(); });
+    bind("cAddress","input", e=>{ c.address=e.target.value; save(); const first=document.getElementById("cAddr1"); if (first && first !== document.activeElement) first.value=(c.address||"").split("\n")[0]||""; rerenderClientsIfNeeded(); });
     bind("btnDeleteClient","click", ()=>{
       if (!confirm("Delete this client? (Invoices will keep clientId; you may want to reassign first.)")) return;
       state.clients = state.clients.filter(x => x.id !== c.id);
