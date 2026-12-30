@@ -17,3 +17,7 @@ BAC Calculator
 Document image extractor
 <img width="1762" height="1256" alt="Screenshot 2026-05-09 181341" src="https://github.com/user-attachments/assets/0c91eaf6-8cc1-438e-af5b-ba83fec108de" />
 
+Movement detector
+<img width="1536" height="1024" alt="MotionCam Cat Monitoring Workspace" src="https://github.com/user-attachments/assets/33bf0cd2-1873-4bd6-ac1f-98218fea39a3" />
+
+
